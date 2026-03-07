@@ -32,3 +32,21 @@ It also contains instructions related to modifying your buildroot project to use
 
 ### Codex Links:
 https://chatgpt.com/s/cd_69928af6840c819186a4e668113ca0b0
+
+## Assignment 9 Summary
+
+### Architecture-level updates
+- **ioctl interface definition (`aesd_ioctl.h`):** Created a shared header defining `struct aesd_seekto` and `AESDCHAR_IOCSEEKTO` using the `_IOW` macro with magic `0x16`.  The header is dual-use: kernel space includes `<asm/ioctl.h>` while userspace includes `<sys/ioctl.h>`, via `#ifdef __KERNEL__` guards.
+- **AESD char driver ioctl support (`main.c`):** Added `aesd_unlocked_ioctl` handler that accepts `AESDCHAR_IOCSEEKTO`, copies `struct aesd_seekto` from userspace, and calls `aesd_adjust_file_offset` to translate the zero-referenced command index and byte offset into an absolute `f_pos`.  The translation accounts for the circular buffer's `out_offs` position, summing sizes of preceding entries to compute the correct byte position.
+- **AESD char driver llseek support:** Added `aesd_llseek` using the kernel's `fixed_size_llseek` helper with a dynamically computed total size from the circular buffer.  Supports `SEEK_SET`, `SEEK_CUR`, and `SEEK_END`.
+- **aesdsocket ioctl command handling:** Extended the socket server to detect incoming lines matching `AESDCHAR_IOCSEEKTO:X,Y`, parse the parameters, open `/dev/aesdchar` with `O_RDWR`, issue the ioctl, and read from the *same* file descriptor to honor the seek position.  These command strings are not written to the device.  Refactored `send_file_contents` into `send_from_fd` to support reading from an already-positioned fd.
+- **Buildroot init script (`S98lddmodules`):** Added `load_aesdchar`/`unload_aesdchar` functions for dynamic major number device node creation at `/dev/aesdchar` with mode 666.
+- **Buildroot package config (`ldd.mk`):** Added `aesd-char-driver` to `LDD_MODULE_SUBDIRS` so it builds as a kernel module alongside existing scull and misc-modules.
+
+### Work log (hash + date)
+- `c76d0c3` — 2026-03-07 — Added assignment 9 implementation plan.
+- `11d6843` — 2026-03-07 — Added aesd_ioctl.h shared ioctl header.
+- `077aea5` — 2026-03-07 — Added aesd char driver with ioctl and llseek support.
+- `5992665` — 2026-03-07 — Added aesdsocket server with AESDCHAR_IOCSEEKTO command handling.
+- `65b4546` — 2026-03-07 — Added aesdchar module loading to init script and buildroot config.
+- `091f8e4` — 2026-03-07 — Added assignment 9 code review documentation.
