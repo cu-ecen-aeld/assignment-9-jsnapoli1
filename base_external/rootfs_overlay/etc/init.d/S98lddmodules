@@ -102,6 +102,52 @@ unload_faulty()
     rm -f /dev/${device}
 }
 
+##
+# Pseudocode Block 6 — Load/unload the aesdchar kernel module
+#
+#   FUNCTION load_aesdchar:
+#     insmod the aesdchar.ko module
+#     READ dynamically assigned major number from /proc/devices
+#     CREATE /dev/aesdchar character device node with that major, minor 0
+#     SET permissions to 666 so unprivileged userspace (aesdsocket) can open it
+#
+#   FUNCTION unload_aesdchar:
+#     rmmod aesdchar
+#     REMOVE /dev/aesdchar device node
+#
+# Using mode 666 rather than 664 because the aesdsocket server may run
+# as a non-root user and needs both read and write access to the device.
+# The group "staff" may not exist on all systems, so broad permissions
+# are safer for this educational context.
+##
+
+load_aesdchar()
+{
+    module="aesdchar"
+    device="aesdchar"
+    mode="666"
+
+    insmod ./$module.ko || return 1
+    major=$(awk "\$2==\"$module\" {print \$1}" /proc/devices)
+
+    if [ ! -z ${major} ]; then
+        rm -f /dev/${device}
+        mknod /dev/${device} c $major 0
+        chmod $mode /dev/${device}
+    else
+        echo "No device found in /proc/devices for driver ${module}"
+    fi
+}
+
+unload_aesdchar()
+{
+    module="aesdchar"
+    device="aesdchar"
+
+    rmmod $module || return 1
+    rm -f /dev/${device}
+}
+
 cd /lib/modules/$(uname -r)/extra
 /sbin/depmod
 case "$1" in
@@ -109,8 +155,10 @@ case "$1" in
         load_scull
         load_faulty
         modprobe hello
+        load_aesdchar
         ;;
     stop)
+        unload_aesdchar
         rmmod hello
         unload_faulty
         unload_scull
