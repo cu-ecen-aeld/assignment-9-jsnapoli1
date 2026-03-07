@@ -2,4 +2,5 @@
 # - Source each package Config.in under base_external/package.
 # - Keep this file minimal so new package directories can be added predictably.
 source "$BR2_EXTERNAL_project_base_PATH/package/aesd-assignments/Config.in"
+source "$BR2_EXTERNAL_project_base_PATH/package/aesdchar/Config.in"
 source "$BR2_EXTERNAL_project_base_PATH/package/ldd/Config.in"
