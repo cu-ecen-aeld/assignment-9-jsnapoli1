@@ -2,7 +2,12 @@
 # Supports cross-compilation via Buildroot TARGET_CONFIGURE_OPTS
 
 CC ?= $(CROSS_COMPILE)gcc
-CFLAGS ?= -Wall -Werror -g -DUSE_AESD_CHAR_DEVICE=1
+CFLAGS ?= -Wall -Werror -g
+# Use override to ensure this define survives Buildroot CFLAGS overrides.
+# Without it, TARGET_CONFIGURE_OPTS can replace CFLAGS via command-line
+# variables, losing the device flag even though aesdsocket.c has a
+# #ifndef fallback.
+override CFLAGS += -DUSE_AESD_CHAR_DEVICE=1
 LDFLAGS += -pthread
 TARGET = aesdsocket
 
