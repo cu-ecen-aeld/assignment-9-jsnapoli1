@@ -7,7 +7,7 @@
 # Pseudocode Block 1: define where Buildroot fetches assignment sources.
 # - Pin to a specific commit for reproducible builds.
 # - Use the SSH URL required by assignment infrastructure.
-AESD_ASSIGNMENTS_VERSION = 1d08323e155d813c858778443023ebaad521cce6
+AESD_ASSIGNMENTS_VERSION = 3245c303e5c59cce2274a45481ba49db1d3b2d83
 AESD_ASSIGNMENTS_SITE = git@github.com:cu-ecen-aeld/assignments-3-and-later-jsnapoli1.git
 AESD_ASSIGNMENTS_SITE_METHOD = git
 AESD_ASSIGNMENTS_GIT_SUBMODULES = YES
